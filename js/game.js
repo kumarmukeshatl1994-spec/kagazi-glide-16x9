@@ -9,6 +9,9 @@
 
   const coinImg = new Image();
   coinImg.src = 'assets/coin_dev_poddar.png';
+  
+  const skyImg = new Image();
+skyImg.src = 'assets/skyparallax16x9.png';
 
   const W = 1280;
   const H = 720;
