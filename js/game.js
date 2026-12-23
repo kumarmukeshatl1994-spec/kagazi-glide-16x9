@@ -423,14 +423,27 @@ magnetImg.src = 'assets/magnet_icon.png';
         ctx.fillStyle = '#cbd5e1'; ctx.fillRect(o.x + o.w * 0.55, o.y, o.w * 0.45, o.h);
       }
 
-      for (const m of this.magnets) {
-        ctx.save(); ctx.translate(m.x, m.y + Math.sin(m.phase) * 8);
-        ctx.strokeStyle = 'rgba(245,158,11,0.55)'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(0, 0, 32 + ((this.elapsed * 28) % 26), 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 10; ctx.beginPath();
-        ctx.arc(0, 0, 18, Math.PI * 0.15, Math.PI * 0.85, true); ctx.stroke();
+          for (const m of this.magnets) {
+      const bobY = m.y + Math.sin(m.phase || 0) * 6;
+      if (magnetImg.complete && magnetImg.naturalWidth > 0) {
+        const size = 44;
+        ctx.drawImage(magnetImg, m.x - size / 2, bobY - size / 2, size, size);
+      } else {
+        ctx.save();
+        ctx.translate(m.x, bobY);
+        ctx.strokeStyle = 'rgba(245,158,11,0.55)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 32 + ((this.elapsed * 12) % 8), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(0, 0, 18, Math.PI * 0.15, Math.PI * 0.85, false);
+        ctx.stroke();
         ctx.restore();
       }
+    }
 
       for (const c of this.coins) {
   const bob = Math.sin(c.phase) * 6;
