@@ -13,6 +13,9 @@
   const skyImg = new Image();
 skyImg.src = 'assets/skyparallax16x9.png';
 
+  const magnetImg = new Image();
+magnetImg.src = 'assets/magnet_icon.png';
+
   const W = 1280;
   const H = 720;
 
