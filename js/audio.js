@@ -53,6 +53,8 @@
 
   function playIntroOnce(onCaption) {
     if (Save.state.introPlayed || isBackgrounded) return;
+    function playIntroOnce(onCaption) {
+    if (Save.state.introPlayed || isBackgrounded) return;
     Save.state.introPlayed = true;
     Save.save();
     if (typeof onCaption === 'function') onCaption();
@@ -61,6 +63,7 @@
     if (!Save.state.audio.voice) return;
 
     const file = new Audio('assets/intro_voice.mp3');
+    file.onended = () => { if (activeVoice === file) activeVoice = null; };
     activeVoice = file;
     file.play().catch(() => {
       if ('speechSynthesis' in global && !isBackgrounded) {
