@@ -422,11 +422,32 @@
       }
 
       for (const c of this.coins) {
-        ctx.save(); ctx.translate(c.x, c.y + Math.sin(c.phase) * 6);
-        ctx.beginPath(); ctx.arc(0, 0, c.r, 0, Math.PI * 2); ctx.clip();
-        if (coinImg.complete && coinImg.naturalWidth > 0) ctx.drawImage(coinImg, -c.r, -c.r, c.r * 2, c.r * 2);
-        else { ctx.fillStyle = '#f59e0b'; ctx.fillRect(-c.r, -c.r, c.r * 2, c.r * 2); }
-        ctx.restore();
+  const bob = Math.sin(c.phase) * 6;
+  const spinX = 0.72 + Math.abs(Math.cos(this.elapsed * 3.4 + c.phase)) * 0.28;
+  ctx.save();
+  ctx.translate(c.x, c.y + bob);
+  ctx.scale(spinX, 1);
+
+  ctx.shadowColor = 'rgba(245, 158, 11, 0.55)';
+  ctx.shadowBlur = 14;
+  ctx.beginPath();
+  ctx.arc(0, 0, c.r, 0, Math.PI * 2);
+  ctx.clip();
+
+  if (coinImg.complete && coinImg.naturalWidth > 0) {
+    ctx.drawImage(coinImg, -c.r, -c.r, c.r * 2, c.r * 2);
+  } else {
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(-c.r, -c.r, c.r * 2, c.r * 2);
+  }
+
+  ctx.shadowBlur = 0;
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#fde68a';
+  ctx.stroke();
+  ctx.restore();
+}
+
       }
 
       ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, H - 64, W, 64);
