@@ -53,8 +53,6 @@
 
   function playIntroOnce(onCaption) {
     if (Save.state.introPlayed || isBackgrounded) return;
-    function playIntroOnce(onCaption) {
-    if (Save.state.introPlayed || isBackgrounded) return;
     Save.state.introPlayed = true;
     Save.save();
     if (typeof onCaption === 'function') onCaption();
@@ -76,46 +74,96 @@
     });
   }
 
+  function playNoiseBurst(ac, duration, startFreq, endFreq, peakGain) {
+    const now = ac.currentTime;
+    const bufferSize = Math.max(1, Math.floor(ac.sampleRate * duration));
+    const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+    }
+
+    const noise = ac.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = ac.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(startFreq, now);
+    filter.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+
+    const gain = ac.createGain();
+    gain.gain.setValueAtTime(peakGain, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ac.destination);
+    noise.start(now);
+  }
+
   function playSfx(kind) {
     if (isBackgrounded || !Save.state.audio.sfx) return;
     const ac = ensureCtx();
     if (!ac) return;
     const now = ac.currentTime;
-    const osc = ac.createOscillator();
-    const gain = ac.createGain();
 
     if (kind === 'glide') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(340, now);
-      osc.frequency.exponentialRampToValueAtTime(620, now + 0.09);
-      gain.gain.setValueAtTime(0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(260, now);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 0.11);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.09, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
       osc.connect(gain); gain.connect(ac.destination);
-      osc.start(now); osc.stop(now + 0.12);
+      osc.start(now); osc.stop(now + 0.14);
     } else if (kind === 'coin') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(780, now);
-      osc.frequency.exponentialRampToValueAtTime(1240, now + 0.12);
-      gain.gain.setValueAtTime(0.12, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      [880, 1318.5].forEach((freq, i) => {
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        const t = now + i * 0.055;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.11, t + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+        osc.connect(gain); gain.connect(ac.destination);
+        osc.start(t); osc.stop(t + 0.15);
+      });
+    } else if (kind === 'magnet') {
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(260, now);
+      osc.frequency.exponentialRampToValueAtTime(640, now + 0.22);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.07, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
       osc.connect(gain); gain.connect(ac.destination);
-      osc.start(now); osc.stop(now + 0.15);
+      osc.start(now); osc.stop(now + 0.26);
     } else if (kind === 'dash') {
+      playNoiseBurst(ac, 0.18, 900, 2400, 0.14);
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(220, now);
-      osc.frequency.exponentialRampToValueAtTime(860, now + 0.22);
-      gain.gain.setValueAtTime(0.11, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.frequency.exponentialRampToValueAtTime(860, now + 0.2);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
       osc.connect(gain); gain.connect(ac.destination);
-      osc.start(now); osc.stop(now + 0.25);
-    } else {
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(240, now);
-      osc.frequency.exponentialRampToValueAtTime(52, now + 0.32);
-      gain.gain.setValueAtTime(0.2, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+      osc.start(now); osc.stop(now + 0.23);
+    } else if (kind === 'crash' || kind === 'shatter') {
+      playNoiseBurst(ac, 0.22, 1200, 220, 0.16);
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.exponentialRampToValueAtTime(48, now + 0.28);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
       osc.connect(gain); gain.connect(ac.destination);
-      osc.start(now); osc.stop(now + 0.35);
+      osc.start(now); osc.stop(now + 0.31);
     }
   }
 
