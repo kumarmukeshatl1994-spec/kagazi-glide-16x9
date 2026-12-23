@@ -388,28 +388,33 @@ skyImg.src = 'assets/skyparallax16x9.png';
       document.getElementById('hud-coins').textContent = String(Save.state.coins + this.runCoins);
     },
 
-    render() {
+      render() {
+    if (skyImg.complete && skyImg.naturalWidth > 0) {
+      const shift = (Game.dist * 0.14) % W;
+      ctx.drawImage(skyImg, -shift, 0, W, H);
+      ctx.drawImage(skyImg, W - shift, 0, W, H);
+    } else {
       const sky = ctx.createLinearGradient(0, 0, 0, H);
-      sky.addColorStop(0, '#0ea5e9'); sky.addColorStop(0.62, '#bae6fd'); sky.addColorStop(1, '#fef08a');
-      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+      sky.addColorStop(0, '#0f172a');
+      sky.addColorStop(0.55, '#1e3a8a');
+      sky.addColorStop(1, '#38bdf8');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+    }
 
-      ctx.fillStyle = '#7dd3fc';
-      ctx.beginPath(); ctx.moveTo(0, H - 64); ctx.lineTo(340, 360); ctx.lineTo(740, H - 64); ctx.fill();
-      ctx.fillStyle = '#0369a1';
-      ctx.beginPath(); ctx.moveTo(520, H - 64); ctx.lineTo(980, 390); ctx.lineTo(W, H - 64); ctx.fill();
-
-      const trailCfg = Save.TRAILS.find((t) => t.id === Save.state.equippedTrail) || Save.TRAILS[0];
-      if (this.trail.length > 2) {
-        trailCfg.colors.forEach((col, idx) => {
-          ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.beginPath();
-          this.trail.forEach((pt, i) => {
-            const y = pt.y + (idx === 0 ? -7 : 7) + Math.sin(this.elapsed * 14 + i * 0.4) * 2;
-            if (i === 0) ctx.moveTo(pt.x, y); else ctx.lineTo(pt.x, y);
-          });
-          ctx.stroke();
+    const trailCfg = Save.TRAILS.find((t) => t.id === Save.state.equippedTrail) || Save.TRAILS[0];
+    if (this.trail.length > 2) {
+      trailCfg.colors.forEach((col, idx) => {
+        ctx.strokeStyle = col; ctx.lineWidth = 5;
+        this.trail.forEach((pt, i) => {
+          const y = pt.y + (idx === 0 ? -7 : 7);
+          if (i === 0) ctx.moveTo(pt.x, y); else ctx.lineTo(pt.x, y);
         });
-      }
-
+        ctx.stroke();
+      });
+    }
+  },
+    
       for (const o of this.obstacles) {
         ctx.fillStyle = '#f8fafc'; ctx.fillRect(o.x, o.y, o.w * 0.55, o.h);
         ctx.fillStyle = '#cbd5e1'; ctx.fillRect(o.x + o.w * 0.55, o.y, o.w * 0.45, o.h);
