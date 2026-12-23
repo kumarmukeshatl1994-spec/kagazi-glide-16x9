@@ -9,12 +9,12 @@
 
   const coinImg = new Image();
   coinImg.src = 'assets/coin_dev_poddar.png';
-  
+
   const skyImg = new Image();
-skyImg.src = 'assets/skyparallax16x9.png';
+  skyImg.src = 'assets/skyparallax16x9.png';
 
   const magnetImg = new Image();
-magnetImg.src = 'assets/magnet_icon.png';
+  magnetImg.src = 'assets/magnet_icon.png';
 
   const W = 1280;
   const H = 720;
@@ -55,7 +55,7 @@ magnetImg.src = 'assets/magnet_icon.png';
           this.showModal('pause-modal');
           this.showToast('Paused on background');
         } else if (this.mode === 'MAP' || this.mode === 'END') {
-          Audio.startMapBgm(false);
+          Audio?.startMapBgm?.(false);
         }
       };
       this.lastTime = performance.now();
@@ -65,7 +65,7 @@ magnetImg.src = 'assets/magnet_icon.png';
     bindEvents() {
       document.getElementById('btn-tap-start').addEventListener('click', () => {
         document.getElementById('splash-layer').classList.add('hidden');
-        Audio.playIntroOnce(() => {
+        Audio?.playIntroOnce?.(() => {
           const cap = document.getElementById('intro-caption');
           cap.classList.add('show');
           setTimeout(() => cap.classList.remove('show'), 2800);
@@ -101,7 +101,7 @@ magnetImg.src = 'assets/magnet_icon.png';
 
       const setClimb = (down) => {
         if (this.mode !== 'PLAYING') return;
-        if (down && !this.holding) Audio.playSfx('glide');
+        if (down && !this.holding) Audio?.playSfx?.('glide');
         this.holding = down;
       };
       canvas.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) setClimb(true); });
@@ -112,7 +112,7 @@ magnetImg.src = 'assets/magnet_icon.png';
         this.dashCharge = 0;
         this.dashTimer = 0.65;
         this.runDashes += 1;
-        Audio.playSfx('dash');
+        Audio?.playSfx?.('dash');
         this.showToast('FOLD DASH!');
       });
 
@@ -120,7 +120,7 @@ magnetImg.src = 'assets/magnet_icon.png';
         Save.state.audio[key] = !Save.state.audio[key];
         Save.save();
         this.syncAudioChips();
-        if (key === 'mapBgm') Audio.startMapBgm(this.mode === 'PLAYING');
+        if (key === 'mapBgm') Audio?.startMapBgm?.(this.mode === 'PLAYING');
       };
       document.getElementById('btn-hud-bgm').addEventListener('click', () => toggleAudio('mapBgm'));
       document.getElementById('btn-hud-voice').addEventListener('click', () => toggleAudio('voice'));
@@ -167,7 +167,7 @@ magnetImg.src = 'assets/magnet_icon.png';
       document.getElementById('touch-controls').classList.add('hidden');
       this.renderTabs();
       this.showModal('map-modal');
-      Audio.startMapBgm(false);
+      Audio?.startMapBgm?.(false);
 
       if (runCountUp && Save.state.pendingCoins > 0) {
         const add = Save.state.pendingCoins;
@@ -268,7 +268,7 @@ magnetImg.src = 'assets/magnet_icon.png';
       this.spawnTimer = 0.6; this.holding = false;
       this.plane = { x: 240, y: H * 0.48, vy: -90, angle: 0 };
       this.trail = []; this.obstacles = []; this.coins = []; this.magnets = []; this.shards = [];
-      Audio.stopMapBgm();
+      Audio?.stopMapBgm?.();
       this.hideModals();
       document.getElementById('hud-layer').classList.remove('hidden');
       document.getElementById('touch-controls').classList.remove('hidden');
@@ -301,7 +301,7 @@ magnetImg.src = 'assets/magnet_icon.png';
     finishRun(cleared) {
       this.mode = 'END';
       this.holding = false;
-      Audio.playSfx(cleared ? 'coin' : 'crash');
+      Audio?.playSfx?.(cleared ? 'coin' : 'crash');
       if (!cleared) this.shatter();
 
       Save.state.bestDist = Math.max(Save.state.bestDist, Math.floor(this.dist));
@@ -325,7 +325,7 @@ magnetImg.src = 'assets/magnet_icon.png';
       document.getElementById('end-dist').textContent = `${Math.floor(this.dist)}m`;
       document.getElementById('end-coins').textContent = `+${earned}`;
       this.showModal('end-modal');
-      Audio.startMapBgm(false);
+      Audio?.startMapBgm?.(false);
     },
 
     update(dt) {
@@ -364,7 +364,7 @@ magnetImg.src = 'assets/magnet_icon.png';
       for (let i = this.magnets.length - 1; i >= 0; i--) {
         const m = this.magnets[i]; m.x -= speed * dt; m.phase += dt * 6;
         if (Math.hypot(this.plane.x - m.x, this.plane.y - m.y) < 52) {
-          this.magnetTimer = 9; Audio.playSfx('dash'); this.showToast('COIN MAGNET!');
+          this.magnetTimer = 9; Audio?.playSfx?.('magnet'); this.showToast('COIN MAGNET!');
           this.magnets.splice(i, 1); continue;
         }
         if (m.x < -80) this.magnets.splice(i, 1);
@@ -374,7 +374,7 @@ magnetImg.src = 'assets/magnet_icon.png';
         const c = this.coins[i]; c.x -= speed * dt; c.phase += dt * 5;
         const dx = this.plane.x - c.x, dy = this.plane.y - c.y, d = Math.hypot(dx, dy);
         if (this.magnetTimer > 0 && d < 360 && d > 1) { c.x += (dx / d) * 680 * dt; c.y += (dy / d) * 680 * dt; }
-        if (d < 44) { this.runCoins += 1; Audio.playSfx('coin'); this.coins.splice(i, 1); continue; }
+        if (d < 44) { this.runCoins += 1; Audio?.playSfx?.('coin'); this.coins.splice(i, 1); continue; }
         if (c.x < -60) this.coins.splice(i, 1);
       }
 
@@ -391,87 +391,84 @@ magnetImg.src = 'assets/magnet_icon.png';
       document.getElementById('hud-coins').textContent = String(Save.state.coins + this.runCoins);
     },
 
-      render() {
-    if (skyImg.complete && skyImg.naturalWidth > 0) {
-      const shift = (Game.dist * 0.14) % W;
-      ctx.drawImage(skyImg, -shift, 0, W, H);
-      ctx.drawImage(skyImg, W - shift, 0, W, H);
-    } else {
-      const sky = ctx.createLinearGradient(0, 0, 0, H);
-      sky.addColorStop(0, '#0f172a');
-      sky.addColorStop(0.55, '#1e3a8a');
-      sky.addColorStop(1, '#38bdf8');
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, W, H);
-    }
+    render() {
+      if (skyImg.complete && skyImg.naturalWidth > 0) {
+        const shift = (Game.dist * 0.14) % W;
+        ctx.drawImage(skyImg, -shift, 0, W, H);
+        ctx.drawImage(skyImg, W - shift, 0, W, H);
+      } else {
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#0f172a');
+        sky.addColorStop(0.55, '#1e3a8a');
+        sky.addColorStop(1, '#38bdf8');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H);
+      }
 
-    const trailCfg = Save.TRAILS.find((t) => t.id === Save.state.equippedTrail) || Save.TRAILS[0];
-    if (this.trail.length > 2) {
-      trailCfg.colors.forEach((col, idx) => {
-        ctx.strokeStyle = col; ctx.lineWidth = 5;
-        this.trail.forEach((pt, i) => {
-          const y = pt.y + (idx === 0 ? -7 : 7);
-          if (i === 0) ctx.moveTo(pt.x, y); else ctx.lineTo(pt.x, y);
+      const trailCfg = Save.TRAILS.find((t) => t.id === Save.state.equippedTrail) || Save.TRAILS[0];
+      if (this.trail.length > 2) {
+        trailCfg.colors.forEach((col, idx) => {
+          ctx.strokeStyle = col; ctx.lineWidth = 5;
+          this.trail.forEach((pt, i) => {
+            const y = pt.y + (idx === 0 ? -7 : 7);
+            if (i === 0) ctx.moveTo(pt.x, y); else ctx.lineTo(pt.x, y);
+          });
+          ctx.stroke();
         });
-        ctx.stroke();
-      });
-    }
-  },
-    
+      }
+
       for (const o of this.obstacles) {
         ctx.fillStyle = '#f8fafc'; ctx.fillRect(o.x, o.y, o.w * 0.55, o.h);
         ctx.fillStyle = '#cbd5e1'; ctx.fillRect(o.x + o.w * 0.55, o.y, o.w * 0.45, o.h);
       }
 
-          for (const m of this.magnets) {
-      const bobY = m.y + Math.sin(m.phase || 0) * 6;
-      if (magnetImg.complete && magnetImg.naturalWidth > 0) {
-        const size = 44;
-        ctx.drawImage(magnetImg, m.x - size / 2, bobY - size / 2, size, size);
-      } else {
-        ctx.save();
-        ctx.translate(m.x, bobY);
-        ctx.strokeStyle = 'rgba(245,158,11,0.55)';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(0, 0, 32 + ((this.elapsed * 12) % 8), 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.strokeStyle = '#ef4444';
-        ctx.lineWidth = 10;
-        ctx.beginPath();
-        ctx.arc(0, 0, 18, Math.PI * 0.15, Math.PI * 0.85, false);
-        ctx.stroke();
-        ctx.restore();
+      for (const m of this.magnets) {
+        const bobY = m.y + Math.sin(m.phase || 0) * 6;
+        if (magnetImg.complete && magnetImg.naturalWidth > 0) {
+          const size = 44;
+          ctx.drawImage(magnetImg, m.x - size / 2, bobY - size / 2, size, size);
+        } else {
+          ctx.save();
+          ctx.translate(m.x, bobY);
+          ctx.strokeStyle = 'rgba(245,158,11,0.55)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, 0, 32 + ((this.elapsed * 12) % 8), 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 10;
+          ctx.beginPath();
+          ctx.arc(0, 0, 18, Math.PI * 0.15, Math.PI * 0.85, false);
+          ctx.stroke();
+          ctx.restore();
+        }
       }
-    }
 
       for (const c of this.coins) {
-  const bob = Math.sin(c.phase) * 6;
-  const spinX = 0.72 + Math.abs(Math.cos(this.elapsed * 3.4 + c.phase)) * 0.28;
-  ctx.save();
-  ctx.translate(c.x, c.y + bob);
-  ctx.scale(spinX, 1);
+        const bob = Math.sin(c.phase) * 6;
+        const spinX = 0.72 + Math.abs(Math.cos(this.elapsed * 3.4 + c.phase)) * 0.28;
+        ctx.save();
+        ctx.translate(c.x, c.y + bob);
+        ctx.scale(spinX, 1);
 
-  ctx.shadowColor = 'rgba(245, 158, 11, 0.55)';
-  ctx.shadowBlur = 14;
-  ctx.beginPath();
-  ctx.arc(0, 0, c.r, 0, Math.PI * 2);
-  ctx.clip();
+        ctx.shadowColor = 'rgba(245, 158, 11, 0.55)';
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(0, 0, c.r, 0, Math.PI * 2);
+        ctx.clip();
 
-  if (coinImg.complete && coinImg.naturalWidth > 0) {
-    ctx.drawImage(coinImg, -c.r, -c.r, c.r * 2, c.r * 2);
-  } else {
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(-c.r, -c.r, c.r * 2, c.r * 2);
-  }
+        if (coinImg.complete && coinImg.naturalWidth > 0) {
+          ctx.drawImage(coinImg, -c.r, -c.r, c.r * 2, c.r * 2);
+        } else {
+          ctx.fillStyle = '#f59e0b';
+          ctx.fillRect(-c.r, -c.r, c.r * 2, c.r * 2);
+        }
 
-  ctx.shadowBlur = 0;
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = '#fde68a';
-  ctx.stroke();
-  ctx.restore();
-}
-
+        ctx.shadowBlur = 0;
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#fde68a';
+        ctx.stroke();
+        ctx.restore();
       }
 
       ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, H - 64, W, 64);
