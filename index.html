@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Kagazi Glide — Dev's Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <div id="stage-16x9">
+      <canvas id="gameCanvas"></canvas>
+
+      <div id="splash-layer" class="overlay active">
+        <div class="splash-badge">WELCOME TO DEV'S GAME</div>
+        <h1 class="splash-title">KAGAZI GLIDE</h1>
+        <button id="btn-tap-start" class="pill-cta" type="button">TAP TO START</button>
+      </div>
+
+      <div id="intro-caption" aria-live="polite">Kaise hain aap log?! Chalo aaj paper udaate hain!</div>
+
+      <header id="hud-layer" class="hidden">
+        <div class="hud-left">
+          <div class="hud-pill"><span id="hud-dist">0m</span><span id="hud-lv">Lv.1/100</span></div>
+          <div class="hud-pill gold"><span>DEV PODDAR COIN</span><strong id="hud-coins">0</strong><span id="hud-delta" class="hidden"></span></div>
+          <div id="hud-magnet" class="hud-pill accent hidden">MAGNET <strong id="hud-magnet-sec">9s</strong></div>
+        </div>
+        <div class="hud-right">
+          <button id="btn-hud-bgm" class="chip-btn" type="button">Map BGM</button>
+          <button id="btn-hud-voice" class="chip-btn" type="button">Voice</button>
+          <button id="btn-hud-sfx" class="chip-btn" type="button">SFX</button>
+          <button id="btn-pause" class="chip-btn" type="button">II</button>
+        </div>
+      </header>
+
+      <div id="touch-controls" class="hidden">
+        <button id="btn-dash" class="dash-btn" type="button" disabled>DASH</button>
+      </div>
+
+      <section id="map-modal" class="overlay hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">100 LEVELS + ENDLESS+</div>
+              <h2>Kagazi Glide</h2>
+            </div>
+            <div class="hud-pill gold">
+              <span>DEV PODDAR COIN</span>
+              <strong id="wallet-coins">0</strong>
+              <span id="wallet-delta" class="delta-badge hidden"></span>
+            </div>
+          </div>
+
+          <div class="tabs">
+            <button class="tab-btn active" data-tab="map" type="button">100-Level Map</button>
+            <button class="tab-btn" data-tab="planes" type="button">Paper Planes</button>
+            <button class="tab-btn" data-tab="trails" type="button">Wing Trails</button>
+            <button class="tab-btn" data-tab="missions" type="button">Missions</button>
+          </div>
+
+          <div id="tab-map" class="tab-pane active">
+            <div class="map-toolbar">
+              <span id="map-summary">Unlocked: Lv.1/100</span>
+              <button id="btn-jump-current" class="mini-btn" type="button">Jump to Current</button>
+            </div>
+            <div id="level-grid" class="level-grid"></div>
+          </div>
+
+          <div id="tab-planes" class="tab-pane">
+            <div id="planes-list" class="shop-grid"></div>
+          </div>
+
+          <div id="tab-trails" class="tab-pane">
+            <div id="trails-list" class="shop-grid"></div>
+          </div>
+
+          <div id="tab-missions" class="tab-pane">
+            <ul id="missions-list" class="mission-list"></ul>
+          </div>
+
+          <div class="panel-foot">
+            <button id="btn-play-selected" class="primary-btn" type="button">LAUNCH LEVEL 1</button>
+            <div class="foot-actions">
+              <button id="btn-export-save" class="mini-btn" type="button">Export Save</button>
+              <button id="btn-reset-save" class="mini-btn danger" type="button">Reset</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="pause-modal" class="overlay hidden">
+        <div class="panel narrow center">
+          <div class="eyebrow">PAUSED</div>
+          <h2>Suspended in Breeze</h2>
+          <button id="btn-resume" class="primary-btn" type="button">RESUME</button>
+          <button id="btn-pause-map" class="secondary-btn" type="button">100-LEVEL MAP</button>
+        </div>
+      </section>
+
+      <section id="end-modal" class="overlay hidden">
+        <div class="panel narrow center">
+          <div id="end-eyebrow" class="eyebrow">FLIGHT ENDED</div>
+          <h2 id="end-title">Paper Shattered</h2>
+          <div class="end-stats">
+            <div class="hud-pill">Dist: <strong id="end-dist">0m</strong></div>
+            <div class="hud-pill gold">Earned: <strong id="end-coins">+0</strong></div>
+          </div>
+          <button id="btn-retry" class="primary-btn" type="button">FLY AGAIN</button>
+          <button id="btn-end-map" class="secondary-btn" type="button">MAP &amp; COIN COUNT-UP</button>
+        </div>
+      </section>
+
+      <div id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script src="js/save.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
