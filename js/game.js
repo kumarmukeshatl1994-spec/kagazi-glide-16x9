@@ -28,6 +28,8 @@
     runDashes: 0,
     dashCharge: 1,
     dashTimer: 0,
+    shakeTimer: 0,
+    shakeMag: 0,
     magnetTimer: 0,
     spawnTimer: 0.7,
     elapsed: 0,
@@ -264,7 +266,7 @@
       this.level = lv;
       this.mode = 'PLAYING';
       this.dist = 0; this.runCoins = 0; this.runDashes = 0;
-      this.dashCharge = 1; this.dashTimer = 0; this.magnetTimer = 0;
+      this.dashCharge = 1; this.dashTimer = 0; this.shakeTimer = 0; this.shakeMag = 0; this.magnetTimer = 0;
       this.spawnTimer = 0.6; this.holding = false;
       this.plane = { x: 240, y: H * 0.48, vy: -90, angle: 0 };
       this.trail = []; this.obstacles = []; this.coins = []; this.magnets = []; this.shards = [];
@@ -286,14 +288,38 @@
     },
 
     shatter() {
-      for (let i = 0; i < 34; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const spd = 120 + Math.random() * 420;
+      const planeCfg = Save.PLANES.find((p) => p.id === Save.state.equippedPlane) || Save.PLANES[0];
+      this.shards.push({
+        kind: 'ring',
+        x: this.plane.x,
+        y: this.plane.y,
+        r: 14,
+        maxR: 135,
+        color: planeCfg.primary || '#fef08a',
+        life: 0.42,
+        maxLife: 0.42
+      });
+
+      for (let i = 0; i < 42; i++) {
+        const isSpark = i >= 32;
+        const a = isSpark
+          ? Math.random() * Math.PI * 2
+          : this.plane.angle + (Math.random() - 0.5) * Math.PI * 1.45;
+        const spd = isSpark ? 260 + Math.random() * 520 : 140 + Math.random() * 440;
+        const useShade = i % 3 === 0;
         this.shards.push({
-          x: this.plane.x, y: this.plane.y,
-          vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 120,
-          s: 8 + Math.random() * 14, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14,
-          life: 1.1
+          kind: isSpark ? 'spark' : 'paper',
+          x: this.plane.x + (Math.random() - 0.5) * 28,
+          y: this.plane.y + (Math.random() - 0.5) * 18,
+          vx: Math.cos(a) * spd + 70,
+          vy: Math.sin(a) * spd - (isSpark ? 80 : 165),
+          s: isSpark ? 5 + Math.random() * 6 : 12 + Math.random() * 18,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 20,
+          flutter: Math.random() * Math.PI * 2,
+          color: isSpark ? '#fef08a' : (useShade ? planeCfg.shade : planeCfg.primary),
+          life: isSpark ? 0.45 + Math.random() * 0.25 : 1.05 + Math.random() * 0.4,
+          maxLife: isSpark ? 0.7 : 1.45
         });
       }
     },
@@ -302,7 +328,11 @@
       this.mode = 'END';
       this.holding = false;
       Audio?.playSfx?.(cleared ? 'coin' : 'crash');
-      if (!cleared) this.shatter();
+      if (!cleared) {
+        this.shatter();
+        this.shakeTimer = 0.24;
+        this.shakeMag = 14;
+      }
 
       Save.state.bestDist = Math.max(Save.state.bestDist, Math.floor(this.dist));
       Save.state.missions.dist_350 = Math.max(Save.state.missions.dist_350, Math.floor(this.dist));
@@ -330,9 +360,26 @@
 
     update(dt) {
       this.elapsed += dt;
+      if (this.shakeTimer > 0) {
+        this.shakeTimer = Math.max(0, this.shakeTimer - dt);
+        if (this.shakeTimer === 0) this.shakeMag = 0;
+      }
       for (let i = this.shards.length - 1; i >= 0; i--) {
         const s = this.shards[i];
-        s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 680 * dt; s.rot += s.vr * dt; s.life -= dt;
+        if (s.kind === 'ring') {
+          s.life -= dt;
+          const p = 1 - Math.max(0, s.life / s.maxLife);
+          s.r = 14 + (s.maxR - 14) * p;
+          if (s.life <= 0) this.shards.splice(i, 1);
+          continue;
+        }
+        s.flutter += dt * 16;
+        s.vx *= Math.pow(0.45, dt);
+        s.x += (s.vx + Math.sin(s.flutter) * 42) * dt;
+        s.y += s.vy * dt;
+        s.vy += (s.kind === 'spark' ? 420 : 620) * dt;
+        s.rot += s.vr * dt;
+        s.life -= dt;
         if (s.life <= 0) this.shards.splice(i, 1);
       }
       if (this.mode !== 'PLAYING') return;
@@ -392,6 +439,14 @@
     },
 
     render() {
+      ctx.save();
+      if (this.shakeTimer > 0) {
+        const k = this.shakeTimer / 0.24;
+        const ox = (Math.random() * 2 - 1) * this.shakeMag * k;
+        const oy = (Math.random() * 2 - 1) * this.shakeMag * k;
+        ctx.translate(ox, oy);
+      }
+
       if (skyImg.complete && skyImg.naturalWidth > 0) {
         const shift = (Game.dist * 0.14) % W;
         ctx.drawImage(skyImg, -shift, 0, W, H);
@@ -488,10 +543,38 @@
       }
 
       for (const s of this.shards) {
-        ctx.save(); ctx.globalAlpha = Math.max(0, s.life); ctx.translate(s.x, s.y); ctx.rotate(s.rot);
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(-s.s * 0.5, -s.s * 0.3, s.s, s.s * 0.6);
+        const alpha = Math.max(0, Math.min(1, s.life / (s.maxLife || 1)));
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        if (s.kind === 'ring') {
+          ctx.strokeStyle = s.color;
+          ctx.lineWidth = 5 * alpha;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (s.kind === 'spark') {
+          ctx.translate(s.x, s.y);
+          ctx.rotate(Math.atan2(s.vy, s.vx));
+          ctx.fillStyle = s.color;
+          ctx.fillRect(-s.s, -1.8, s.s * 2, 3.6);
+        } else {
+          ctx.translate(s.x, s.y);
+          ctx.rotate(s.rot);
+          ctx.scale(1, 0.55 + Math.abs(Math.cos(s.flutter)) * 0.45);
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.moveTo(-s.s * 0.65, -s.s * 0.35);
+          ctx.lineTo(s.s * 0.7, 0);
+          ctx.lineTo(-s.s * 0.35, s.s * 0.55);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
         ctx.restore();
       }
+      ctx.restore();
     },
 
     loop(now) {
