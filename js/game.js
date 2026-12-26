@@ -327,7 +327,7 @@
     finishRun(cleared) {
       this.mode = 'END';
       this.holding = false;
-      Audio?.playSfx?.(cleared ? 'coin' : 'crash');
+      Audio?.playSfx?.(cleared ? 'levelClear' : 'crash');
       if (!cleared) {
         this.shatter();
         this.shakeTimer = 0.24;
