@@ -153,6 +153,32 @@
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
       osc.connect(gain); gain.connect(ac.destination);
       osc.start(now); osc.stop(now + 0.23);
+    } else if (kind === 'finishCue') {
+      [587.33, 880, 1174.66].forEach((freq, i) => {
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        const t = now + i * 0.065;
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.09, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+        osc.connect(gain); gain.connect(ac.destination);
+        osc.start(t); osc.stop(t + 0.17);
+      });
+    } else if (kind === 'levelClear') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        const t = now + i * 0.075;
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.11, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+        osc.connect(gain); gain.connect(ac.destination);
+        osc.start(t); osc.stop(t + 0.24);
+      });
     } else if (kind === 'crash' || kind === 'shatter') {
       playNoiseBurst(ac, 0.22, 1200, 220, 0.16);
       const osc = ac.createOscillator();
